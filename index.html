@@ -418,6 +418,53 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 }
 @media(min-width:901px){.nav-links{gap:clamp(14px,2.5vw,32px);white-space:nowrap}}
 </style>
+
+<style id="pl10-como-trabajamos-css">
+.pl10-como{padding:32px 18px 36px;background:#fff;text-align:center;color:#101c24;scroll-margin-top:18px;border-bottom:1px solid #e2e8eb}
+.pl10-como-wrap{max-width:1040px;margin:auto}
+.pl10-como h2{font-size:clamp(24px,3.2vw,32px);font-weight:900;margin:0;letter-spacing:-.025em}
+.pl10-como-regla{width:64px;height:4px;border-radius:4px;background:var(--green,#16b84f);margin:12px auto 23px}
+.pl10-como-pasos{list-style:none;counter-reset:pl10paso;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pl10-como-pasos li{counter-increment:pl10paso;border:1px solid #dfe4e8;border-radius:14px;background:#f8fafb;padding:20px 12px 18px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.pl10-como-pasos li::before{content:counter(pl10paso);display:grid;place-items:center;background:#107b38;color:#fff;font-size:18px;font-weight:900;border-radius:50%;width:37px;height:37px;margin:0 auto 12px}
+.pl10-como-pasos strong{display:block;font-size:15px;line-height:1.35;color:#10251a;margin-bottom:7px}
+.pl10-como-entregas{margin:24px 0 0;background:#07131d;color:white;border-radius:16px;padding:22px}
+.pl10-como-entregas h3{margin:0 0 15px;font-size:20px;font-weight:800}
+.pl10-como-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left}
+.pl10-como-grid div{min-width:0;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0c;padding:16px}
+.pl10-como-grid strong{color:#56e384;font-size:15px;display:block;margin:0 0 6px}
+.pl10-como-grid p{margin:0;font-size:14px;line-height:1.55}
+.pl10-como-beneficios{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 20px;margin:20px 0 0;font-size:13px;font-weight:700;color:#245c36}
+.pl10-como-cierre{font-size:15px;font-weight:800;margin:16px 0 0;color:#10251a}
+@media(max-width:850px){.pl10-como-pasos{grid-template-columns:repeat(2,minmax(0,1fr))}.pl10-como-pasos li:last-child{grid-column:1/-1}}
+@media(max-width:600px){.pl10-como{padding:24px 14px 28px}.pl10-como-pasos{grid-template-columns:minmax(0,1fr);gap:9px}.pl10-como-pasos li{position:relative;padding:14px 14px 14px 65px;text-align:left;min-height:67px}.pl10-como-pasos li::before{position:absolute;top:15px;left:14px;margin:0}.pl10-como-entregas{padding:16px}.pl10-como-grid{grid-template-columns:minmax(0,1fr)}.pl10-como-beneficios{gap:7px 12px}}
+</style>
+
+<style id="pl10-pedido-css">
+#pl10-pedido{padding:32px 16px 38px;background:#f0f7f2;color:#10251a;text-align:center;scroll-margin-top:16px}
+#pl10-pedido .pl10-pedido-wrap{max-width:850px;margin:auto}
+#pl10-pedido h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:900}
+#pl10-pedido .pl10-pedido-sub{font-size:14px;line-height:1.55;margin:10px 0 20px;color:#41534a}
+#pl10-pedido form{background:#fff;border:1px solid #dfe8e1;border-radius:18px;padding:22px;text-align:left;box-shadow:0 8px 24px #10251a0c}
+#pl10-pedido .pl10-pedido-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#pl10-pedido label{display:block;font-size:13px;font-weight:800;min-width:0}
+#pl10-pedido label>span{display:block;margin-bottom:6px}
+#pl10-pedido input:not([type=checkbox]),#pl10-pedido select,#pl10-pedido textarea{width:100%;border:1px solid #ccd9d0;border-radius:9px;background:#fff;padding:11px;color:#162b1d;font:inherit;font-weight:500;box-sizing:border-box;min-width:0}
+#pl10-pedido textarea{min-height:76px;resize:vertical}
+#pl10-pedido .pl10-pedido-wide{grid-column:1/-1}
+#pl10-pedido .pl10-pedido-photo{border:2px dashed #92baa0;background:#f5faf6;border-radius:12px;padding:15px}
+#pl10-pedido .pl10-pedido-photo small{font-size:12px;color:#4c6654;display:block;margin-top:8px}
+#pl10-pedido-preview{display:none;max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin:12px auto 0}
+#pl10-pedido .pl10-pedido-consent{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.45;margin:16px 0}
+#pl10-pedido .pl10-pedido-btn{width:100%;border:0;border-radius:11px;background:#107b38;color:#fff;font-weight:900;padding:15px;font-size:16px;text-align:center}
+#pl10-pedido .pl10-pedido-btn:disabled{opacity:.6;cursor:wait}
+#pl10-pedido-status{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}
+#pl10-pedido-wa{display:none;background:#0e9f40;color:white;border-radius:9px;padding:11px;text-align:center;font-weight:700;margin-top:12px}
+.pl10-pedido-admin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid #dfe8e1;border-radius:12px;background:#fff;padding:14px;margin:12px 0}
+.pl10-pedido-admin a{display:inline-block;background:#0b7650;color:white;border-radius:8px;padding:10px;font-weight:700}
+.pl10-pedido-admin small{display:block;width:100%;color:#41534a}
+@media(max-width:600px){#pl10-pedido{padding:24px 12px}#pl10-pedido form{padding:15px}#pl10-pedido .pl10-pedido-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <header class="hero" id="inicio">
@@ -453,6 +500,99 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 </div>
 </div>
 </section>
+<section class="pl10-como" id="como-trabajamos" aria-labelledby="pl10-como-title">
+<div class="pl10-como-wrap">
+<h2 id="pl10-como-title">¿CÓMO TRABAJAMOS?</h2>
+<div class="pl10-como-regla"></div>
+<ol class="pl10-como-pasos">
+<li><strong>Elegí tu producto</strong>Revisá nuestros catálogos y elegí el producto que más te guste, o envianos una foto del producto que buscás.</li>
+<li><strong>Realizá tu pedido</strong>Realizá tu pedido por WhatsApp, indicando el modelo, talla y personalización.</li>
+<li><strong>Sin adelantos</strong>No solicitamos adelantos para realizar tu pedido.</li>
+<li><strong>Seguimiento</strong>Te mantenemos informado sobre el estado de tu pedido.</li>
+<li><strong>Coordiná tu entrega</strong>Una vez que esté listo, coordinamos su entrega.</li>
+</ol>
+<div class="pl10-como-entregas">
+<h3>🚚 Modalidades de entrega</h3>
+<div class="pl10-como-grid">
+<div><strong>DENTRO DE LA GAM</strong><p>Servicio contra entrega. Pagás cuando recibís tu producto.</p></div>
+<div><strong>FUERA DE LA GAM</strong><p>Realizamos envíos mediante Correos de Costa Rica.</p></div>
+</div>
+</div>
+<div class="pl10-como-beneficios"><span>✓ Envíos a todo el país</span><span>✓ Atención personalizada</span><span>✓ No pedimos adelantos</span></div>
+<p class="pl10-como-cierre">¡Hacé tu pedido con confianza y Ponete la 10!</p>
+</div>
+</section>
+<section id="pl10-pedido" aria-labelledby="pl10-pedido-title">
+<div class="pl10-pedido-wrap"><h2 id="pl10-pedido-title">HACÉ TU PEDIDO EN LÍNEA</h2>
+<p class="pl10-pedido-sub">Subí una foto del producto que buscás y completá sus características. No pedimos adelantos. Revisaremos tu solicitud y te contactaremos para confirmar disponibilidad y precio.</p>
+<form id="pl10-pedido-form">
+<div class="pl10-pedido-grid">
+<label class="pl10-pedido-wide pl10-pedido-photo"><span>📷 Foto del producto *</span><input id="pl10-pedido-foto" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG o WEBP. Máximo 15 MB antes de optimizar.</small><img id="pl10-pedido-preview" alt="Vista previa de la foto de tu pedido"></label>
+<label><span>Nombre completo *</span><input name="nombre" autocomplete="name" maxlength="100" minlength="2" required placeholder="Tu nombre"></label>
+<label><span>Teléfono / WhatsApp *</span><input name="telefono" type="tel" autocomplete="tel" maxlength="25" required placeholder="8888 8888"></label>
+<label><span>Talla o número de calzado *</span><input name="talla" maxlength="40" required placeholder="Ej. M, XL, niño 12, 42"></label>
+<label><span>Versión *</span><select name="version" required><option value="">Seleccioná</option><option>Fan</option><option>Player</option><option>Retro</option><option>No aplica</option><option>Otra</option></select></label>
+<label><span>Cantidad *</span><input name="cantidad" type="number" min="1" max="20" value="1" required></label>
+<label><span>Nombre, número o parches (opcional)</span><input name="personalizacion" maxlength="150" placeholder="Ej. Messi 10, sin parches"></label>
+<label><span>Modalidad de entrega *</span><select name="entrega" required><option value="">Seleccioná</option><option value="GAM contra entrega">GAM — contra entrega</option><option value="Fuera de GAM Correos">Fuera de GAM — Correos de Costa Rica</option></select></label>
+<label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
+<label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
+</div>
+<button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO</button>
+<p id="pl10-pedido-status" role="status" aria-live="polite"></p>
+<a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Avisar por WhatsApp (opcional)</a>
+</form></div></section>
+<script id="pl10-pedido-js">
+(function(){
+const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),send=document.getElementById('pl10-pedido-send'),wa=document.getElementById('pl10-pedido-wa');
+let photoURL='',pendingId=null,uploaded=false,busy=false;
+file.addEventListener('change',()=>{
+ if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';pendingId=null;uploaded=false;
+ const f=file.files[0];if(!f)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){file.value='';status.textContent='Elegí una imagen JPG, PNG o WEBP de máximo 15 MB.';return}
+ photoURL=URL.createObjectURL(f);preview.src=photoURL;preview.style.display='block';status.textContent='';
+});
+async function convertirFoto(f){
+ const url=URL.createObjectURL(f);
+ try {
+  const img=new Image();img.src=url;await img.decode();
+  if(img.width<1||img.height<1||img.width*img.height>60000000)throw new Error('La imagen es demasiado grande. Elegí una foto más pequeña.');
+  const c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(img.width,img.height));
+  c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  for(const quality of [.85,.7,.55,.4]){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',quality));if(blob&&blob.size<=1048576)return blob;}
+  throw new Error('No pudimos reducir el tamaño de la foto. Usá una imagen más pequeña.');
+ }finally{URL.revokeObjectURL(url)}
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(busy||!form.reportValidity())return;
+ const f=file.files[0];if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){status.textContent='Seleccioná una foto válida.';return}
+ const values=Object.fromEntries(new FormData(form));delete values.foto;
+ const record={nombre:values.nombre.trim(),telefono:values.telefono.trim(),producto:'Producto según foto',talla:values.talla.trim(),version:values.version,cantidad:Number(values.cantidad),personalizacion:values.personalizacion.trim(),entrega:values.entrega,localidad:values.localidad.trim(),detalles:values.detalles.trim()};
+ if(!/^[0-9+() -]{8,25}$/.test(record.telefono)){status.textContent="Ingresá un número de teléfono válido.";return}
+ if(record.nombre.length<2||record.localidad.length<2||!record.talla){status.textContent='Completá todos los campos requeridos.';return}
+ busy=true;send.disabled=true;file.disabled=true;wa.style.display='none';status.textContent='Enviando pedido y foto…';
+ try{
+  if(typeof db==='undefined'||!db)throw new Error('El servicio de pedidos no está disponible. Intentá nuevamente.');
+  if(!pendingId){if(!globalThis.crypto||!crypto.randomUUID)throw new Error('Abrí la página desde su dirección HTTPS para enviar pedidos.');pendingId=crypto.randomUUID();}
+  const id=pendingId;
+  if(!uploaded){
+    const blob=await convertirFoto(f);
+    const upload=await db.storage.from('pedidos-fotos').upload(id+'.jpg',blob,{contentType:'image/jpeg',upsert:false});
+    if(upload.error)throw new Error('No se pudo subir la foto. '+upload.error.message);
+    uploaded=true;
+  }
+  const result=await db.from('pedidos_web').insert({...record,id});
+  if(result.error&&result.error.code!=='23505')throw new Error('No se pudo registrar el pedido. '+result.error.message);
+  status.textContent='✅ Pedido recibido. Código: '+id+'\nTe contactaremos para confirmar disponibilidad y precio.';
+  const msg='Hola, envié mi pedido desde Ponete la 10. Código: '+id+'\nTalla: '+record.talla;
+  wa.href='https://wa.me/50663912715?text='+encodeURIComponent(msg);wa.style.display='block';
+  form.reset();if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';pendingId=null;uploaded=false;
+ }catch(err){status.textContent='No se confirmó el pedido. '+(err.message||'Revisá tu conexión.')+' Podés volver a intentar.';}
+ finally{busy=false;send.disabled=false;file.disabled=false}
+});
+})();
+</script>
 <section class="pl10-videos" id="videos-de-muestra" aria-labelledby="pl10-videos-title">
 <h2 id="pl10-videos-title">VIDEOS DE MUESTRA</h2><div class="pl10-videos-line"></div>
 <p>Conocé más de nuestros productos. Tocá cada video para reproducirlo.</p>
@@ -496,6 +636,7 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <button>▦ Categorías</button><button>⚙ Configuración</button><button id="sideVisits" type="button">📊 Visitas únicas</button><button id="sideLogout">↪ Cerrar sesión</button></div></aside>
 <main class="admin-main">
 <div class="admin-head"><div><h1>Catálogos</h1><p>Administra todos los catálogos de la tienda.</p></div><div><button class="logout" id="topLogout">Cerrar sesión</button> <button class="upload-btn" id="openEquipoPdf" type="button" style="background:#0b7650">＋ AGREGAR PDF POR EQUIPOS</button> <button class="upload-btn" id="openUpload">＋ Subir Catálogo</button></div></div>
+<div class="pl10-pedido-admin"><strong>Pedidos recibidos:</strong> <a href="https://supabase.com/dashboard/project/mokxbixbqivcpuduhrxo/editor" target="_blank" rel="noopener">Ver pedidos (tabla pedidos_web)</a><a href="https://supabase.com/dashboard/project/mokxbixbqivcpuduhrxo/storage/buckets/pedidos-fotos" target="_blank" rel="noopener">Ver fotos de pedidos</a><small>Acceso privado mediante tu cuenta de Supabase. Buscá la foto con el código del pedido.</small></div>
 <form class="admin-form" id="uploadForm">
 <input id="catalogName" placeholder="Nombre del catálogo" required=""/>
 <select id="catalogCategory" required=""></select>
