@@ -545,7 +545,7 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
 <label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
 </div>
-<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. En celulares compatibles, elegí WhatsApp y luego Ponete la 10 (6391-2715) para compartir la foto y los datos en una ficha. Si tu dispositivo no permite compartir, se preparará una ficha descargable con la foto y los datos; adjuntala en nuestro chat y presioná Enviar.</p>
+<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Al presionar Enviar pedido, se abrirá directamente el chat de nuestra tienda con los datos escritos y se preparará una ficha descargable con la foto del artículo. Adjuntá la ficha en el chat y presioná Enviar.</p>
 <button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
 <p id="pl10-pedido-status" role="status" aria-live="polite"></p>
 <a id="pl10-pedido-descarga" download="pedido-ponete-la-10.jpg" style="display:none;color:#107b38;text-decoration:underline;margin-top:12px;font-weight:700">Descargar ficha con foto</a>
@@ -576,19 +576,19 @@ function prepare(){
  const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales'),'Foto de referencia: se adjunta como ficha JPG.'].join('\n');
  return {f,msg,v};
 }
-function direct(p,card,openNow){
+function direct(p,card){
  const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
  wa.href=url;wa.style.display='block';
- if(cardURL)URL.revokeObjectURL(cardURL);
- cardURL=URL.createObjectURL(card);
- download.href=cardURL;download.download=card.name;download.style.display='block';
- if(openNow){
+ if(card){
+  if(cardURL)URL.revokeObjectURL(cardURL);
+  cardURL=URL.createObjectURL(card);
+  download.href=cardURL;download.download=card.name;download.style.display='block';
   try{download.click();}catch(err){}
-  try{window.open(url,'_blank','noopener,noreferrer');}catch(err){}
-  status.textContent='Adjuntá en nuestro WhatsApp la ficha pedido-ponete-la-10.jpg, que contiene la foto y todos los datos. Si la descarga o el chat no se abrieron, usá los enlaces de abajo. El pedido aún no se ha enviado.';
+  status.textContent='Se abre el chat de Ponete la 10. Adjuntá la ficha pedido-ponete-la-10.jpg y presioná Enviar. Si no se descargó, usá el enlace de abajo.';
  }else{
-  status.textContent='No se pudo compartir automáticamente. Descargá la ficha con la foto, abrí nuestro WhatsApp y adjuntala para enviar el pedido.';
+  status.textContent='Se abre el chat de Ponete la 10. Adjuntá manualmente la foto de referencia y presioná Enviar.';
  }
+ try{window.open(url,'_blank','noopener,noreferrer');}catch(err){}
 }
 function fichaPedido(p){
  if(!preview.complete||!preview.naturalWidth)throw new Error('Esperá a que termine de cargar la foto.');
@@ -626,28 +626,12 @@ function fichaPedido(p){
  const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
  return new File([bytes],'pedido-ponete-la-10.jpg',{type:'image/jpeg'});
 }
-let sharing=false;
-form.addEventListener('submit',async e=>{
- e.preventDefault();if(sharing)return;
+form.addEventListener('submit',e=>{
+ e.preventDefault();
  const p=prepare();if(!p)return;
- let card;
- try{card=fichaPedido(p)}catch(err){status.textContent=err.message+' Intentá nuevamente.';return;}
- const fileOnly={files:[card]},withText={files:[card],text:p.msg};
- let payload=null;
- if(navigator.share&&navigator.canShare){
-  try{if(navigator.canShare(withText))payload=withText;else if(navigator.canShare(fileOnly))payload=fileOnly;}catch(err){}
- }
- if(payload){
-  sharing=true;
-  try{
-   status.textContent='Seleccioná WhatsApp y el contacto Ponete la 10 (+506 6391-2715). Revisá la ficha y presioná Enviar.';
-   await navigator.share(payload);
-   status.textContent='Verificá que enviaste la ficha con la foto al WhatsApp 6391-2715. La página no recibe una confirmación de entrega.';
-  }catch(err){
-   if(err.name==='AbortError')status.textContent='Se canceló el envío. Podés volver a intentarlo.';
-   else direct(p,card,false);
-  }finally{sharing=false;}
- }else direct(p,card,true);
+ let card=null;
+ try{card=fichaPedido(p)}catch(err){}
+ direct(p,card);
 });
 
 })();
