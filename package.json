@@ -1,8 +1,5 @@
 {
-  "name": "ponete-la-10-pedidos",
-  "version": "1.1.0",
-  "private": true,
-  "type": "module",
-  "dependencies": { "@vercel/blob": "2.9.0" },
-  "engines": { "node": "22.x" }
+  "scripts": {
+    "build": "mkdir -p dist && cp index.html dist/index.html"
+  }
 }
