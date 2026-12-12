@@ -545,17 +545,18 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
 <label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
 </div>
-<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. En celulares compatibles, elegí WhatsApp y luego Ponete la 10 (6391-2715) para compartir la foto y los datos en una ficha. Si se abre el chat directamente, adjuntá la foto y presioná Enviar.</p>
+<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. En celulares compatibles, elegí WhatsApp y luego Ponete la 10 (6391-2715) para compartir la foto y los datos en una ficha. Si tu dispositivo no permite compartir, se preparará una ficha descargable con la foto y los datos; adjuntala en nuestro chat y presioná Enviar.</p>
 <button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
 <p id="pl10-pedido-status" role="status" aria-live="polite"></p>
-<a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Volver a abrir nuestro WhatsApp</a>
+<a id="pl10-pedido-descarga" download="pedido-ponete-la-10.jpg" style="display:none;color:#107b38;text-decoration:underline;margin-top:12px;font-weight:700">Descargar ficha con foto</a>
+<a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Abrir nuestro WhatsApp</a>
 
 </form></div></section>
 <script id="pl10-pedido-js">
 (function(){
-const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),wa=document.getElementById('pl10-pedido-wa');
+const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),wa=document.getElementById('pl10-pedido-wa'),download=document.getElementById('pl10-pedido-descarga');
 const number='50663912715';
-let photoURL='';
+let photoURL='',cardURL='';
 function validPhoto(f){return f&&['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size>0&&f.size<=15*1024*1024;}
 file.addEventListener('change',()=>{
  if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';preview.removeAttribute('src');
@@ -563,7 +564,7 @@ file.addEventListener('change',()=>{
  if(!validPhoto(f)){file.value='';status.textContent='Elegí una imagen JPG, PNG o WEBP de máximo 15 MB.';return}
  photoURL=URL.createObjectURL(f);preview.src=photoURL;preview.style.display='block';status.textContent='';
 });
-form.addEventListener('input',()=>{wa.style.display='none';});
+form.addEventListener('input',()=>{wa.style.display='none';download.style.display='none';if(cardURL){URL.revokeObjectURL(cardURL);cardURL='';download.removeAttribute('href');}});
 function prepare(){
  if(!form.reportValidity())return null;
  const f=file.files[0];
@@ -572,14 +573,22 @@ function prepare(){
  for(const k of Object.keys(v))if(typeof v[k]==='string')v[k]=v[k].trim();
  if(!/^[0-9+() -]{8,25}$/.test(v.telefono)||v.telefono.replace(/\D/g,'').length<8){status.textContent='Ingresá un número de teléfono válido.';return null;}
  if(v.nombre.length<2||v.localidad.length<2||!v.talla){status.textContent='Completá todos los campos requeridos.';return null;}
- const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales'),'Foto de referencia: adjunta al chat.'].join('\n');
+ const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales'),'Foto de referencia: se adjunta como ficha JPG.'].join('\n');
  return {f,msg,v};
 }
-function direct(p){
+function direct(p,card,openNow){
  const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
  wa.href=url;wa.style.display='block';
- status.textContent='Abrimos nuestro WhatsApp con los datos. Adjuntá la foto que seleccionaste y presioná Enviar. El pedido aún no se ha enviado.';
- window.open(url,'_blank','noopener,noreferrer');
+ if(cardURL)URL.revokeObjectURL(cardURL);
+ cardURL=URL.createObjectURL(card);
+ download.href=cardURL;download.download=card.name;download.style.display='block';
+ if(openNow){
+  try{download.click();}catch(err){}
+  try{window.open(url,'_blank','noopener,noreferrer');}catch(err){}
+  status.textContent='Adjuntá en nuestro WhatsApp la ficha pedido-ponete-la-10.jpg, que contiene la foto y todos los datos. Si la descarga o el chat no se abrieron, usá los enlaces de abajo. El pedido aún no se ha enviado.';
+ }else{
+  status.textContent='No se pudo compartir automáticamente. Descargá la ficha con la foto, abrí nuestro WhatsApp y adjuntala para enviar el pedido.';
+ }
 }
 function fichaPedido(p){
  if(!preview.complete||!preview.naturalWidth)throw new Error('Esperá a que termine de cargar la foto.');
@@ -617,34 +626,28 @@ function fichaPedido(p){
  const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
  return new File([bytes],'pedido-ponete-la-10.jpg',{type:'image/jpeg'});
 }
+let sharing=false;
 form.addEventListener('submit',async e=>{
- e.preventDefault();const p=prepare();if(!p)return;
- // Web Share requires a user gesture: create the image synchronously before sharing.
- if(navigator.share&&navigator.canShare&&typeof File==='function'){
-  const check={files:[p.f]};
-  let supported=false;try{supported=navigator.canShare(check)}catch(err){}
-  if(supported){
-   let card;try{card=fichaPedido(p)}catch(err){status.textContent=err.message+' Intentá nuevamente.';return;}
-   const fileOnly={files:[card]};
-   const withText={files:[card],text:p.msg};
-   let payload=null;
-   try{if(navigator.canShare(withText))payload=withText;else if(navigator.canShare(fileOnly))payload=fileOnly;}catch(err){}
-   if(payload){
-    try{
-     status.textContent='Seleccioná WhatsApp y el contacto Ponete la 10 (+506 6391-2715). Revisá la ficha y presioná Enviar.';
-     await navigator.share(payload);
-     status.textContent='Verificá que enviaste la ficha con la foto al WhatsApp 6391-2715. La página no recibe una confirmación de entrega.';
-    }catch(err){
-     if(err.name==='AbortError'){status.textContent='Se canceló el envío. Podés volver a intentarlo.';return;}
-     const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
-     wa.href=url;wa.style.display='block';
-     status.textContent='No se pudo compartir la ficha en este dispositivo. Abrí nuestro WhatsApp abajo y adjuntá manualmente la foto.';
-    }
-    return;
-   }
-  }
+ e.preventDefault();if(sharing)return;
+ const p=prepare();if(!p)return;
+ let card;
+ try{card=fichaPedido(p)}catch(err){status.textContent=err.message+' Intentá nuevamente.';return;}
+ const fileOnly={files:[card]},withText={files:[card],text:p.msg};
+ let payload=null;
+ if(navigator.share&&navigator.canShare){
+  try{if(navigator.canShare(withText))payload=withText;else if(navigator.canShare(fileOnly))payload=fileOnly;}catch(err){}
  }
- direct(p);
+ if(payload){
+  sharing=true;
+  try{
+   status.textContent='Seleccioná WhatsApp y el contacto Ponete la 10 (+506 6391-2715). Revisá la ficha y presioná Enviar.';
+   await navigator.share(payload);
+   status.textContent='Verificá que enviaste la ficha con la foto al WhatsApp 6391-2715. La página no recibe una confirmación de entrega.';
+  }catch(err){
+   if(err.name==='AbortError')status.textContent='Se canceló el envío. Podés volver a intentarlo.';
+   else direct(p,card,false);
+  }finally{sharing=false;}
+ }else direct(p,card,true);
 });
 
 })();
