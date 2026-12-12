@@ -440,38 +440,12 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 @media(max-width:600px){.pl10-como{padding:24px 14px 28px}.pl10-como-pasos{grid-template-columns:minmax(0,1fr);gap:9px}.pl10-como-pasos li{position:relative;padding:14px 14px 14px 65px;text-align:left;min-height:67px}.pl10-como-pasos li::before{position:absolute;top:15px;left:14px;margin:0}.pl10-como-entregas{padding:16px}.pl10-como-grid{grid-template-columns:minmax(0,1fr)}.pl10-como-beneficios{gap:7px 12px}}
 </style>
 
-<style id="pl10-pedido-css">
-#pl10-pedido{padding:32px 16px 38px;background:#f0f7f2;color:#10251a;text-align:center;scroll-margin-top:16px}
-#pl10-pedido .pl10-pedido-wrap{max-width:850px;margin:auto}
-#pl10-pedido h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:900}
-#pl10-pedido .pl10-pedido-sub{font-size:14px;line-height:1.55;margin:10px 0 20px;color:#41534a}
-#pl10-pedido form{background:#fff;border:1px solid #dfe8e1;border-radius:18px;padding:22px;text-align:left;box-shadow:0 8px 24px #10251a0c}
-#pl10-pedido .pl10-pedido-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-#pl10-pedido label{display:block;font-size:13px;font-weight:800;min-width:0}
-#pl10-pedido label>span{display:block;margin-bottom:6px}
-#pl10-pedido input:not([type=checkbox]),#pl10-pedido select,#pl10-pedido textarea{width:100%;border:1px solid #ccd9d0;border-radius:9px;background:#fff;padding:11px;color:#162b1d;font:inherit;font-weight:500;box-sizing:border-box;min-width:0}
-#pl10-pedido textarea{min-height:76px;resize:vertical}
-#pl10-pedido .pl10-pedido-wide{grid-column:1/-1}
-#pl10-pedido .pl10-pedido-photo{border:2px dashed #92baa0;background:#f5faf6;border-radius:12px;padding:15px}
-#pl10-pedido .pl10-pedido-photo small{font-size:12px;color:#4c6654;display:block;margin-top:8px}
-#pl10-pedido-preview{display:none;max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin:12px auto 0}
-#pl10-pedido .pl10-pedido-consent{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.45;margin:16px 0}
-#pl10-pedido .pl10-pedido-btn{width:100%;border:0;border-radius:11px;background:#107b38;color:#fff;font-weight:900;padding:15px;font-size:16px;text-align:center}
-#pl10-pedido .pl10-pedido-btn:disabled{opacity:.6;cursor:wait}
-#pl10-pedido-status{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}
-#pl10-pedido-wa{display:none;background:#0e9f40;color:white;border-radius:9px;padding:11px;text-align:center;font-weight:700;margin-top:12px}
+<style id="pl10-pedidos-historicos-css">
 .pl10-pedido-admin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid #dfe8e1;border-radius:12px;background:#fff;padding:14px;margin:12px 0}
 .pl10-pedido-admin a{display:inline-block;background:#0b7650;color:white;border-radius:8px;padding:10px;font-weight:700}
 .pl10-pedido-admin small{display:block;width:100%;color:#41534a}
-@media(max-width:600px){#pl10-pedido{padding:24px 12px}#pl10-pedido form{padding:15px}#pl10-pedido .pl10-pedido-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<style id="pl10-pedido-wa-css">
-#pl10-pedido .pl10-wa-help{font-size:13px;line-height:1.6;color:#41534a;margin:17px 0 12px}
-#pl10-pedido .pl10-wa-secondary{width:100%;display:block;margin-top:10px;padding:13px;border:1px solid #107b38;border-radius:11px;color:#107b38;background:#fff;font-weight:800;font-size:14px;box-sizing:border-box}
-#pl10-pedido .pl10-wa-secondary:disabled{opacity:.5}
-#pl10-pedido .pl10-wa-copy{font-size:13px;border-color:#ccd9d0;color:#41534a}
-</style>
 </head>
 <body>
 <header class="hero" id="inicio">
@@ -529,97 +503,6 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <p class="pl10-como-cierre">¡Hacé tu pedido con confianza y Ponete la 10!</p>
 </div>
 </section>
-<section id="pl10-pedido" aria-labelledby="pl10-pedido-title">
-<div class="pl10-pedido-wrap"><h2 id="pl10-pedido-title">HACÉ TU PEDIDO EN LÍNEA</h2>
-<p class="pl10-pedido-sub">Subí una foto del producto que buscás, completá las características y enviá tu pedido a nuestro WhatsApp. No pedimos adelantos. Confirmaremos disponibilidad y precio por ese medio.</p>
-<form id="pl10-pedido-form">
-<div class="pl10-pedido-grid">
-<label class="pl10-pedido-wide pl10-pedido-photo"><span>📷 Foto del producto *</span><input id="pl10-pedido-foto" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG o WEBP. Máximo 15 MB.</small><img id="pl10-pedido-preview" alt="Vista previa de la foto de tu pedido"></label>
-<label><span>Nombre completo *</span><input name="nombre" autocomplete="name" maxlength="100" minlength="2" required placeholder="Tu nombre"></label>
-<label><span>Teléfono / WhatsApp *</span><input name="telefono" type="tel" autocomplete="tel" maxlength="25" required placeholder="8888 8888"></label>
-<label><span>Talla o número de calzado *</span><input name="talla" maxlength="40" required placeholder="Ej. M, XL, niño 12, 42"></label>
-<label><span>Versión *</span><select name="version" required><option value="">Seleccioná</option><option>Fan</option><option>Player</option><option>Retro</option><option>No aplica</option><option>Otra</option></select></label>
-<label><span>Cantidad *</span><input name="cantidad" type="number" min="1" max="20" value="1" required></label>
-<label><span>Nombre, número o parches (opcional)</span><input name="personalizacion" maxlength="150" placeholder="Ej. Messi 10, sin parches"></label>
-<label><span>Modalidad de entrega *</span><select name="entrega" required><option value="">Seleccioná</option><option value="GAM contra entrega">GAM — contra entrega</option><option value="Fuera de GAM Correos">Fuera de GAM — Correos de Costa Rica</option></select></label>
-<label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
-<label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
-</div>
-<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Al presionar Enviar pedido, guardaremos la foto de referencia y abriremos nuestro chat con tus datos y el enlace a la foto. El enlace estará disponible durante 30 días. No necesitás adjuntarla de nuevo. Evitá incluir información personal en la foto.</p>
-<button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
-<p id="pl10-pedido-status" role="status" aria-live="polite"></p>
-<a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Abrir nuestro WhatsApp</a>
-
-</form></div></section>
-<script id="pl10-pedido-js">
-(function(){
-const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),wa=document.getElementById('pl10-pedido-wa');
-const number='50663912715';
-let photoURL='',busy=false;
-function validPhoto(f){return f&&['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size>0&&f.size<=15*1024*1024;}
-file.addEventListener('change',()=>{
- if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';preview.removeAttribute('src');
- const f=file.files[0];if(!f)return;
- if(!validPhoto(f)){file.value='';status.textContent='Elegí una imagen JPG, PNG o WEBP de máximo 15 MB.';return}
- photoURL=URL.createObjectURL(f);preview.src=photoURL;preview.style.display='block';status.textContent='';
-});
-form.addEventListener('input',()=>{wa.style.display='none';});
-function prepare(){
- if(!form.reportValidity())return null;
- const f=file.files[0];
- if(!validPhoto(f)){status.textContent='Seleccioná una foto válida.';return null;}
- const v=Object.fromEntries(new FormData(form));
- for(const k of Object.keys(v))if(typeof v[k]==='string')v[k]=v[k].trim();
- if(!/^[0-9+() -]{8,25}$/.test(v.telefono)||v.telefono.replace(/\D/g,'').length<8){status.textContent='Ingresá un número de teléfono válido.';return null;}
- if(v.nombre.length<2||v.localidad.length<2||!v.talla){status.textContent='Completá todos los campos requeridos.';return null;}
- const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales')].join('\n');
- return {f,msg,v};
-}
-function photoBase64(){
- if(!preview.complete||!preview.naturalWidth)throw new Error('Esperá a que termine de cargar la foto.');
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- if(!ctx)throw new Error('No se pudo preparar la imagen.');
- for(const dimension of [1400,1100,800]){
-  const scale=Math.min(1,dimension/Math.max(preview.naturalWidth,preview.naturalHeight));
-  canvas.width=Math.max(1,Math.round(preview.naturalWidth*scale));canvas.height=Math.max(1,Math.round(preview.naturalHeight*scale));
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(preview,0,0,canvas.width,canvas.height);
-  for(const quality of [.88,.75,.60]){
-   const base=canvas.toDataURL('image/jpeg',quality).split(',')[1];
-   if(base&&base.length<=1048576)return base;
-  }
- }
- throw new Error('No se pudo reducir la foto. Elegí una imagen más pequeña.');
-}
-form.addEventListener('submit',async e=>{
- e.preventDefault();if(busy)return;
- const p=prepare();if(!p)return;
- busy=true;
- const btn=document.getElementById('pl10-pedido-send');
- btn.disabled=true;file.disabled=true;wa.style.display='none';
- status.textContent='Guardando la foto de tu pedido…';
- try{
-  const photo=photoBase64();
-  const response=await fetch('/api/pedido-foto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo})});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'No se pudo subir la foto.');
-  if(typeof result.path!=='string'||!/^\/api\/ver-foto\?token=[A-Za-z0-9_.%-]+$/.test(result.path))throw new Error('No se recibió un enlace de foto válido.');
-  const link=new URL(result.path,window.location.origin).href;
-  const msg=p.msg+'\nFoto del artículo (enlace disponible 30 días): '+link;
-  const url='https://wa.me/'+number+'?text='+encodeURIComponent(msg);
-  wa.href=url;wa.style.display='block';
-  status.textContent='Foto guardada. Se abrirá nuestro WhatsApp con todos los datos y el enlace. Presioná Enviar. Si no se abre, usá el enlace de abajo.';
-  const mobile=/Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  const query='phone='+number+'&text='+encodeURIComponent(msg);
-  // Async upload may consume browser user activation; use an official HTTPS navigation,
-  // never silently discard the image link. The visible link is also available as a fallback.
-  window.location.assign(mobile?url:'https://web.whatsapp.com/send?'+query);
- }catch(err){
-  status.textContent='No se envió el pedido. '+(err.message||'Revisá tu conexión.')+' Podés volver a intentar.';
- }finally{busy=false;btn.disabled=false;file.disabled=false;}
-});
-
-})();
-</script>
 <section class="pl10-videos" id="videos-de-muestra" aria-labelledby="pl10-videos-title">
 <h2 id="pl10-videos-title">VIDEOS DE MUESTRA</h2><div class="pl10-videos-line"></div>
 <p>Conocé más de nuestros productos. Tocá cada video para reproducirlo.</p>
