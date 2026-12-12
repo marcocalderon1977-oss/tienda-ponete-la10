@@ -545,7 +545,7 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
 <label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
 </div>
-<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Se abre nuestro chat con los datos listos; adjuntá la misma foto y presioná Enviar.</p>
+<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. En celulares compatibles, elegí WhatsApp y luego Ponete la 10 (6391-2715) para compartir la foto y los datos en una ficha. Si se abre el chat directamente, adjuntá la foto y presioná Enviar.</p>
 <button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
 <p id="pl10-pedido-status" role="status" aria-live="polite"></p>
 <a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Volver a abrir nuestro WhatsApp</a>
@@ -573,7 +573,7 @@ function prepare(){
  if(!/^[0-9+() -]{8,25}$/.test(v.telefono)||v.telefono.replace(/\D/g,'').length<8){status.textContent='Ingresá un número de teléfono válido.';return null;}
  if(v.nombre.length<2||v.localidad.length<2||!v.talla){status.textContent='Completá todos los campos requeridos.';return null;}
  const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales'),'Foto de referencia: adjunta al chat.'].join('\n');
- return {f,msg};
+ return {f,msg,v};
 }
 function direct(p){
  const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
@@ -581,7 +581,71 @@ function direct(p){
  status.textContent='Abrimos nuestro WhatsApp con los datos. Adjuntá la foto que seleccionaste y presioná Enviar. El pedido aún no se ha enviado.';
  window.open(url,'_blank','noopener,noreferrer');
 }
-form.addEventListener('submit',e=>{e.preventDefault();const p=prepare();if(p)direct(p);});
+function fichaPedido(p){
+ if(!preview.complete||!preview.naturalWidth)throw new Error('Esperá a que termine de cargar la foto.');
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw new Error('No se pudo preparar la imagen.');
+ const width=1000,pad=46,content=width-pad*2;
+ const ratio=Math.min(content/preview.naturalWidth,1100/preview.naturalHeight,2);
+ const iw=Math.max(1,Math.round(preview.naturalWidth*ratio)),ih=Math.max(1,Math.round(preview.naturalHeight*ratio));
+ const v=p.v;
+ const lines=['Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales')];
+ ctx.font='28px Arial, sans-serif';
+ function wrap(t){
+  const rows=[];let line='';
+  for(const word of t.split(/\s+/)){
+   if(ctx.measureText(word).width>content){
+    if(line){rows.push(line);line='';}
+    for(const ch of word){if(line&&ctx.measureText(line+ch).width>content){rows.push(line);line='';}line+=ch;}
+    continue;
+   }
+   const next=line?line+' '+word:word;
+   if(line&&ctx.measureText(next).width>content){rows.push(line);line=word;}else line=next;
+  }
+  if(line)rows.push(line);return rows;
+ }
+ const rows=lines.flatMap(wrap);
+ canvas.width=width;canvas.height=150+ih+52+rows.length*39+64;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,canvas.height);
+ ctx.fillStyle='#07131d';ctx.fillRect(0,0,width,116);
+ ctx.fillStyle='#fff';ctx.font='bold 42px Arial, sans-serif';ctx.fillText('PONETE LA 10',pad,53);
+ ctx.fillStyle='#72e79a';ctx.font='24px Arial, sans-serif';ctx.fillText('NUEVO PEDIDO • FOTO DE REFERENCIA',pad,91);
+ ctx.drawImage(preview,Math.round((width-iw)/2),138,iw,ih);
+ ctx.fillStyle='#14251d';ctx.font='28px Arial, sans-serif';let y=138+ih+55;
+ for(const line of rows){ctx.fillText(line,pad,y);y+=39;}
+ const url=canvas.toDataURL('image/jpeg',.9);
+ const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
+ return new File([bytes],'pedido-ponete-la-10.jpg',{type:'image/jpeg'});
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const p=prepare();if(!p)return;
+ // Web Share requires a user gesture: create the image synchronously before sharing.
+ if(navigator.share&&navigator.canShare&&typeof File==='function'){
+  const check={files:[p.f]};
+  let supported=false;try{supported=navigator.canShare(check)}catch(err){}
+  if(supported){
+   let card;try{card=fichaPedido(p)}catch(err){status.textContent=err.message+' Intentá nuevamente.';return;}
+   const fileOnly={files:[card]};
+   const withText={files:[card],text:p.msg};
+   let payload=null;
+   try{if(navigator.canShare(withText))payload=withText;else if(navigator.canShare(fileOnly))payload=fileOnly;}catch(err){}
+   if(payload){
+    try{
+     status.textContent='Seleccioná WhatsApp y el contacto Ponete la 10 (+506 6391-2715). Revisá la ficha y presioná Enviar.';
+     await navigator.share(payload);
+     status.textContent='Verificá que enviaste la ficha con la foto al WhatsApp 6391-2715. La página no recibe una confirmación de entrega.';
+    }catch(err){
+     if(err.name==='AbortError'){status.textContent='Se canceló el envío. Podés volver a intentarlo.';return;}
+     const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
+     wa.href=url;wa.style.display='block';
+     status.textContent='No se pudo compartir la ficha en este dispositivo. Abrí nuestro WhatsApp abajo y adjuntá manualmente la foto.';
+    }
+    return;
+   }
+  }
+ }
+ direct(p);
+});
 
 })();
 </script>
