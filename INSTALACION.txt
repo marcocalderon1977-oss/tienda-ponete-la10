@@ -1,0 +1,46 @@
+PONETE LA 10 — Pedidos con enlace a la foto
+=========================================
+Este paquete conserva el index.html y agrega dos funciones de Vercel.
+No necesita Supabase para recibir formularios; los catálogos y el administrador
+conservan su conexión anterior.
+
+ACTIVACION (una sola vez)
+1. Abrí https://vercel.com/dashboard y seleccioná el proyecto donde está
+   publicado ponetela10.com. Si el sitio no está en Vercel, este paquete
+   requiere un proyecto Vercel con las funciones Node habilitadas.
+2. Tu Blob PRIVATE ya está conectado por OIDC. No creés otro Blob.
+   Confirmá BLOB_STORE_ID en Production y Preview, y mantené habilitado
+   el acceso a las variables de sistema de Vercel. El SDK 2.9.0 usa
+   automáticamente OIDC; no necesitás BLOB_READ_WRITE_TOKEN.
+3. Subí todos los archivos del ZIP a la raíz del proyecto, respetando las
+   carpetas api/ y lib/. Si hay un package.json previo, agregá la dependencia
+   @vercel/blob y conservá las demás dependencias y configuración existentes.
+   Si tu instalación usa GitHub, cargá los archivos en el repositorio que
+   está enlazado a Vercel. El proyecto debe admitir funciones Node.
+4. Volvé a desplegar. Abrí la página en HTTPS y probá una foto de muestra
+   sin datos personales. El pedido debe mostrar una fotografía accesible
+   desde un enlace dentro del mensaje de WhatsApp a 6391-2715.
+5. Recomendado: en Vercel Firewall, configurá un límite para POST
+   /api/pedido-foto (por ejemplo, 10 solicitudes por IP cada 10 minutos).
+   Hay un límite básico por instancia en el código, no global.
+
+COMO FUNCIONA
+- El navegador convierte únicamente la foto del artículo a JPEG y reduce
+  su tamaño a menos de 768 KiB. Los datos del formulario se incluyen en
+  WhatsApp; no se guardan en Blob.
+- La función guarda la foto en un contenedor privado y genera un enlace
+  privado, aleatorio y con vencimiento de 30 días. Quien tenga ese enlace podrá verla
+  durante ese período. No requiere que vos inicies sesión para abrirla.
+- El enlace no es un adjunto de WhatsApp: se abre tocándolo desde el chat.
+- Al fallar la carga, no abre WhatsApp ni confirma el pedido.
+- No se envía ningún pedido hasta que el cliente presione Enviar en WhatsApp.
+- Los archivos almacenados no se borran automáticamente cuando vence el
+  enlace. Borrá fotos que ya no necesites en Vercel Storage.
+- No se debe incluir información personal en la fotografía.
+- La tarifa y almacenamiento de Vercel dependen del plan y uso.
+
+ESTADO
+Se revisó la sintaxis y se prueban localmente las rutinas de enlaces privados, validación
+y construcción del mensaje. No se pudo conectar al proyecto Vercel ni
+probar un almacenamiento real desde este entorno. El paquete necesita
+la configuración de Blob y el despliegue indicados para funcionar.

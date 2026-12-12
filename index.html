@@ -545,18 +545,17 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
 <label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
 </div>
-<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Al presionar Enviar pedido, se abrirá el chat de nuestra tienda en WhatsApp con los datos escritos y se preparará una ficha descargable con la foto del artículo. Si no se abre, usá el enlace a nuestro chat que aparecerá debajo. Adjuntá la ficha en el chat y presioná Enviar.</p>
+<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Al presionar Enviar pedido, guardaremos la foto de referencia y abriremos nuestro chat con tus datos y el enlace a la foto. El enlace estará disponible durante 30 días. No necesitás adjuntarla de nuevo. Evitá incluir información personal en la foto.</p>
 <button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
 <p id="pl10-pedido-status" role="status" aria-live="polite"></p>
-<a id="pl10-pedido-descarga" download="pedido-ponete-la-10.jpg" style="display:none;color:#107b38;text-decoration:underline;margin-top:12px;font-weight:700">Descargar ficha con foto</a>
 <a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Abrir nuestro WhatsApp</a>
 
 </form></div></section>
 <script id="pl10-pedido-js">
 (function(){
-const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),wa=document.getElementById('pl10-pedido-wa'),download=document.getElementById('pl10-pedido-descarga');
+const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),wa=document.getElementById('pl10-pedido-wa');
 const number='50663912715';
-let photoURL='',cardURL='';
+let photoURL='',busy=false;
 function validPhoto(f){return f&&['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size>0&&f.size<=15*1024*1024;}
 file.addEventListener('change',()=>{
  if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';preview.removeAttribute('src');
@@ -564,7 +563,7 @@ file.addEventListener('change',()=>{
  if(!validPhoto(f)){file.value='';status.textContent='Elegí una imagen JPG, PNG o WEBP de máximo 15 MB.';return}
  photoURL=URL.createObjectURL(f);preview.src=photoURL;preview.style.display='block';status.textContent='';
 });
-form.addEventListener('input',()=>{wa.style.display='none';download.style.display='none';if(cardURL){URL.revokeObjectURL(cardURL);cardURL='';download.removeAttribute('href');}});
+form.addEventListener('input',()=>{wa.style.display='none';});
 function prepare(){
  if(!form.reportValidity())return null;
  const f=file.files[0];
@@ -573,73 +572,50 @@ function prepare(){
  for(const k of Object.keys(v))if(typeof v[k]==='string')v[k]=v[k].trim();
  if(!/^[0-9+() -]{8,25}$/.test(v.telefono)||v.telefono.replace(/\D/g,'').length<8){status.textContent='Ingresá un número de teléfono válido.';return null;}
  if(v.nombre.length<2||v.localidad.length<2||!v.talla){status.textContent='Completá todos los campos requeridos.';return null;}
- const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales'),'Foto de referencia: se adjunta como ficha JPG.'].join('\n');
+ const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales')].join('\n');
  return {f,msg,v};
 }
-function direct(p,card){
- const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
- wa.href=url;wa.style.display='block';
- if(card){
-  if(cardURL)URL.revokeObjectURL(cardURL);
-  cardURL=URL.createObjectURL(card);
-  download.href=cardURL;download.download=card.name;download.style.display='block';
-  try{download.click();}catch(err){}
-  status.textContent='Se abre el chat de Ponete la 10. Adjuntá la ficha pedido-ponete-la-10.jpg y presioná Enviar. Si no se descargó, usá el enlace de abajo.';
- }else{
-  status.textContent='Se abre el chat de Ponete la 10. Adjuntá manualmente la foto de referencia y presioná Enviar.';
- }
- const mobile=/Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
- const query='phone='+number+'&text='+encodeURIComponent(p.msg);
- if(mobile){
-  // Launch the installed WhatsApp app with the store's phone number, not a contact picker.
-  try{window.location.href='whatsapp://send?'+query;}catch(err){window.location.href=url;}
- }else{
-  // Open the conversation directly in WhatsApp Web (requires an active WhatsApp session).
-  try{window.open('https://web.whatsapp.com/send?'+query,'_blank','noopener,noreferrer');}catch(err){window.location.href=url;}
- }
-}
-function fichaPedido(p){
+function photoBase64(){
  if(!preview.complete||!preview.naturalWidth)throw new Error('Esperá a que termine de cargar la foto.');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)throw new Error('No se pudo preparar la imagen.');
- const width=1000,pad=46,content=width-pad*2;
- const ratio=Math.min(content/preview.naturalWidth,1100/preview.naturalHeight,2);
- const iw=Math.max(1,Math.round(preview.naturalWidth*ratio)),ih=Math.max(1,Math.round(preview.naturalHeight*ratio));
- const v=p.v;
- const lines=['Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales')];
- ctx.font='28px Arial, sans-serif';
- function wrap(t){
-  const rows=[];let line='';
-  for(const word of t.split(/\s+/)){
-   if(ctx.measureText(word).width>content){
-    if(line){rows.push(line);line='';}
-    for(const ch of word){if(line&&ctx.measureText(line+ch).width>content){rows.push(line);line='';}line+=ch;}
-    continue;
-   }
-   const next=line?line+' '+word:word;
-   if(line&&ctx.measureText(next).width>content){rows.push(line);line=word;}else line=next;
+ for(const dimension of [1400,1100,800]){
+  const scale=Math.min(1,dimension/Math.max(preview.naturalWidth,preview.naturalHeight));
+  canvas.width=Math.max(1,Math.round(preview.naturalWidth*scale));canvas.height=Math.max(1,Math.round(preview.naturalHeight*scale));
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(preview,0,0,canvas.width,canvas.height);
+  for(const quality of [.88,.75,.60]){
+   const base=canvas.toDataURL('image/jpeg',quality).split(',')[1];
+   if(base&&base.length<=1048576)return base;
   }
-  if(line)rows.push(line);return rows;
  }
- const rows=lines.flatMap(wrap);
- canvas.width=width;canvas.height=150+ih+52+rows.length*39+64;
- ctx.fillStyle='#fff';ctx.fillRect(0,0,width,canvas.height);
- ctx.fillStyle='#07131d';ctx.fillRect(0,0,width,116);
- ctx.fillStyle='#fff';ctx.font='bold 42px Arial, sans-serif';ctx.fillText('PONETE LA 10',pad,53);
- ctx.fillStyle='#72e79a';ctx.font='24px Arial, sans-serif';ctx.fillText('NUEVO PEDIDO • FOTO DE REFERENCIA',pad,91);
- ctx.drawImage(preview,Math.round((width-iw)/2),138,iw,ih);
- ctx.fillStyle='#14251d';ctx.font='28px Arial, sans-serif';let y=138+ih+55;
- for(const line of rows){ctx.fillText(line,pad,y);y+=39;}
- const url=canvas.toDataURL('image/jpeg',.9);
- const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
- return new File([bytes],'pedido-ponete-la-10.jpg',{type:'image/jpeg'});
+ throw new Error('No se pudo reducir la foto. Elegí una imagen más pequeña.');
 }
-form.addEventListener('submit',e=>{
- e.preventDefault();
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
  const p=prepare();if(!p)return;
- let card=null;
- try{card=fichaPedido(p)}catch(err){}
- direct(p,card);
+ busy=true;
+ const btn=document.getElementById('pl10-pedido-send');
+ btn.disabled=true;file.disabled=true;wa.style.display='none';
+ status.textContent='Guardando la foto de tu pedido…';
+ try{
+  const photo=photoBase64();
+  const response=await fetch('/api/pedido-foto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'No se pudo subir la foto.');
+  if(typeof result.path!=='string'||!/^\/api\/ver-foto\?token=[A-Za-z0-9_.%-]+$/.test(result.path))throw new Error('No se recibió un enlace de foto válido.');
+  const link=new URL(result.path,window.location.origin).href;
+  const msg=p.msg+'\nFoto del artículo (enlace disponible 30 días): '+link;
+  const url='https://wa.me/'+number+'?text='+encodeURIComponent(msg);
+  wa.href=url;wa.style.display='block';
+  status.textContent='Foto guardada. Se abrirá nuestro WhatsApp con todos los datos y el enlace. Presioná Enviar. Si no se abre, usá el enlace de abajo.';
+  const mobile=/Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  const query='phone='+number+'&text='+encodeURIComponent(msg);
+  // Async upload may consume browser user activation; use an official HTTPS navigation,
+  // never silently discard the image link. The visible link is also available as a fallback.
+  window.location.assign(mobile?url:'https://web.whatsapp.com/send?'+query);
+ }catch(err){
+  status.textContent='No se envió el pedido. '+(err.message||'Revisá tu conexión.')+' Podés volver a intentar.';
+ }finally{busy=false;btn.disabled=false;file.disabled=false;}
 });
 
 })();
