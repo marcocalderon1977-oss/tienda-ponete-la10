@@ -465,6 +465,13 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 .pl10-pedido-admin small{display:block;width:100%;color:#41534a}
 @media(max-width:600px){#pl10-pedido{padding:24px 12px}#pl10-pedido form{padding:15px}#pl10-pedido .pl10-pedido-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
+
+<style id="pl10-pedido-wa-css">
+#pl10-pedido .pl10-wa-help{font-size:13px;line-height:1.6;color:#41534a;margin:17px 0 12px}
+#pl10-pedido .pl10-wa-secondary{width:100%;display:block;margin-top:10px;padding:13px;border:1px solid #107b38;border-radius:11px;color:#107b38;background:#fff;font-weight:800;font-size:14px;box-sizing:border-box}
+#pl10-pedido .pl10-wa-secondary:disabled{opacity:.5}
+#pl10-pedido .pl10-wa-copy{font-size:13px;border-color:#ccd9d0;color:#41534a}
+</style>
 </head>
 <body>
 <header class="hero" id="inicio">
@@ -524,10 +531,10 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 </section>
 <section id="pl10-pedido" aria-labelledby="pl10-pedido-title">
 <div class="pl10-pedido-wrap"><h2 id="pl10-pedido-title">HACÉ TU PEDIDO EN LÍNEA</h2>
-<p class="pl10-pedido-sub">Subí una foto del producto que buscás y completá sus características. No pedimos adelantos. Revisaremos tu solicitud y te contactaremos para confirmar disponibilidad y precio.</p>
+<p class="pl10-pedido-sub">Subí una foto del producto que buscás, completá las características y enviá tu pedido a nuestro WhatsApp. No pedimos adelantos. Confirmaremos disponibilidad y precio por ese medio.</p>
 <form id="pl10-pedido-form">
 <div class="pl10-pedido-grid">
-<label class="pl10-pedido-wide pl10-pedido-photo"><span>📷 Foto del producto *</span><input id="pl10-pedido-foto" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG o WEBP. Máximo 15 MB antes de optimizar.</small><img id="pl10-pedido-preview" alt="Vista previa de la foto de tu pedido"></label>
+<label class="pl10-pedido-wide pl10-pedido-photo"><span>📷 Foto del producto *</span><input id="pl10-pedido-foto" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG o WEBP. Máximo 15 MB.</small><img id="pl10-pedido-preview" alt="Vista previa de la foto de tu pedido"></label>
 <label><span>Nombre completo *</span><input name="nombre" autocomplete="name" maxlength="100" minlength="2" required placeholder="Tu nombre"></label>
 <label><span>Teléfono / WhatsApp *</span><input name="telefono" type="tel" autocomplete="tel" maxlength="25" required placeholder="8888 8888"></label>
 <label><span>Talla o número de calzado *</span><input name="talla" maxlength="40" required placeholder="Ej. M, XL, niño 12, 42"></label>
@@ -538,59 +545,44 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
 <label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
 </div>
-<button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO</button>
+<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Se abre nuestro chat con los datos listos; adjuntá la misma foto y presioná Enviar.</p>
+<button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
 <p id="pl10-pedido-status" role="status" aria-live="polite"></p>
-<a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Avisar por WhatsApp (opcional)</a>
+<a id="pl10-pedido-wa" target="_blank" rel="noopener noreferrer">Volver a abrir nuestro WhatsApp</a>
+
 </form></div></section>
 <script id="pl10-pedido-js">
 (function(){
-const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),send=document.getElementById('pl10-pedido-send'),wa=document.getElementById('pl10-pedido-wa');
-let photoURL='',pendingId=null,uploaded=false,busy=false;
+const form=document.getElementById('pl10-pedido-form'),file=document.getElementById('pl10-pedido-foto'),preview=document.getElementById('pl10-pedido-preview'),status=document.getElementById('pl10-pedido-status'),wa=document.getElementById('pl10-pedido-wa');
+const number='50663912715';
+let photoURL='';
+function validPhoto(f){return f&&['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size>0&&f.size<=15*1024*1024;}
 file.addEventListener('change',()=>{
- if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';pendingId=null;uploaded=false;
+ if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';preview.removeAttribute('src');
  const f=file.files[0];if(!f)return;
- if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){file.value='';status.textContent='Elegí una imagen JPG, PNG o WEBP de máximo 15 MB.';return}
+ if(!validPhoto(f)){file.value='';status.textContent='Elegí una imagen JPG, PNG o WEBP de máximo 15 MB.';return}
  photoURL=URL.createObjectURL(f);preview.src=photoURL;preview.style.display='block';status.textContent='';
 });
-async function convertirFoto(f){
- const url=URL.createObjectURL(f);
- try {
-  const img=new Image();img.src=url;await img.decode();
-  if(img.width<1||img.height<1||img.width*img.height>60000000)throw new Error('La imagen es demasiado grande. Elegí una foto más pequeña.');
-  const c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(img.width,img.height));
-  c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
-  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-  for(const quality of [.85,.7,.55,.4]){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',quality));if(blob&&blob.size<=1048576)return blob;}
-  throw new Error('No pudimos reducir el tamaño de la foto. Usá una imagen más pequeña.');
- }finally{URL.revokeObjectURL(url)}
+form.addEventListener('input',()=>{wa.style.display='none';});
+function prepare(){
+ if(!form.reportValidity())return null;
+ const f=file.files[0];
+ if(!validPhoto(f)){status.textContent='Seleccioná una foto válida.';return null;}
+ const v=Object.fromEntries(new FormData(form));
+ for(const k of Object.keys(v))if(typeof v[k]==='string')v[k]=v[k].trim();
+ if(!/^[0-9+() -]{8,25}$/.test(v.telefono)||v.telefono.replace(/\D/g,'').length<8){status.textContent='Ingresá un número de teléfono válido.';return null;}
+ if(v.nombre.length<2||v.localidad.length<2||!v.talla){status.textContent='Completá todos los campos requeridos.';return null;}
+ const msg=['⚽ NUEVO PEDIDO — PONETE LA 10','Nombre: '+v.nombre,'WhatsApp: '+v.telefono,'Talla: '+v.talla,'Versión: '+v.version,'Cantidad: '+v.cantidad,'Personalización: '+(v.personalizacion||'Sin personalización'),'Entrega: '+v.entrega,'Dirección: '+v.localidad,'Detalles: '+(v.detalles||'Sin detalles adicionales'),'Foto de referencia: adjunta al chat.'].join('\n');
+ return {f,msg};
 }
-form.addEventListener('submit',async e=>{
- e.preventDefault();if(busy||!form.reportValidity())return;
- const f=file.files[0];if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){status.textContent='Seleccioná una foto válida.';return}
- const values=Object.fromEntries(new FormData(form));delete values.foto;
- const record={nombre:values.nombre.trim(),telefono:values.telefono.trim(),producto:'Producto según foto',talla:values.talla.trim(),version:values.version,cantidad:Number(values.cantidad),personalizacion:values.personalizacion.trim(),entrega:values.entrega,localidad:values.localidad.trim(),detalles:values.detalles.trim()};
- if(!/^[0-9+() -]{8,25}$/.test(record.telefono)){status.textContent="Ingresá un número de teléfono válido.";return}
- if(record.nombre.length<2||record.localidad.length<2||!record.talla){status.textContent='Completá todos los campos requeridos.';return}
- busy=true;send.disabled=true;file.disabled=true;wa.style.display='none';status.textContent='Enviando pedido y foto…';
- try{
-  if(typeof db==='undefined'||!db)throw new Error('El servicio de pedidos no está disponible. Intentá nuevamente.');
-  if(!pendingId){if(!globalThis.crypto||!crypto.randomUUID)throw new Error('Abrí la página desde su dirección HTTPS para enviar pedidos.');pendingId=crypto.randomUUID();}
-  const id=pendingId;
-  if(!uploaded){
-    const blob=await convertirFoto(f);
-    const upload=await db.storage.from('pedidos-fotos').upload(id+'.jpg',blob,{contentType:'image/jpeg',upsert:false});
-    if(upload.error)throw new Error('No se pudo subir la foto. '+upload.error.message);
-    uploaded=true;
-  }
-  const result=await db.from('pedidos_web').insert({...record,id});
-  if(result.error&&result.error.code!=='23505')throw new Error('No se pudo registrar el pedido. '+result.error.message);
-  status.textContent='✅ Pedido recibido. Código: '+id+'\nTe contactaremos para confirmar disponibilidad y precio.';
-  const msg='Hola, envié mi pedido desde Ponete la 10. Código: '+id+'\nTalla: '+record.talla;
-  wa.href='https://wa.me/50663912715?text='+encodeURIComponent(msg);wa.style.display='block';
-  form.reset();if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';preview.style.display='none';pendingId=null;uploaded=false;
- }catch(err){status.textContent='No se confirmó el pedido. '+(err.message||'Revisá tu conexión.')+' Podés volver a intentar.';}
- finally{busy=false;send.disabled=false;file.disabled=false}
-});
+function direct(p){
+ const url='https://wa.me/'+number+'?text='+encodeURIComponent(p.msg);
+ wa.href=url;wa.style.display='block';
+ status.textContent='Abrimos nuestro WhatsApp con los datos. Adjuntá la foto que seleccionaste y presioná Enviar. El pedido aún no se ha enviado.';
+ window.open(url,'_blank','noopener,noreferrer');
+}
+form.addEventListener('submit',e=>{e.preventDefault();const p=prepare();if(p)direct(p);});
+
 })();
 </script>
 <section class="pl10-videos" id="videos-de-muestra" aria-labelledby="pl10-videos-title">
@@ -636,7 +628,7 @@ form.addEventListener('submit',async e=>{
 <button>▦ Categorías</button><button>⚙ Configuración</button><button id="sideVisits" type="button">📊 Visitas únicas</button><button id="sideLogout">↪ Cerrar sesión</button></div></aside>
 <main class="admin-main">
 <div class="admin-head"><div><h1>Catálogos</h1><p>Administra todos los catálogos de la tienda.</p></div><div><button class="logout" id="topLogout">Cerrar sesión</button> <button class="upload-btn" id="openEquipoPdf" type="button" style="background:#0b7650">＋ AGREGAR PDF POR EQUIPOS</button> <button class="upload-btn" id="openUpload">＋ Subir Catálogo</button></div></div>
-<div class="pl10-pedido-admin"><strong>Pedidos recibidos:</strong> <a href="https://supabase.com/dashboard/project/mokxbixbqivcpuduhrxo/editor" target="_blank" rel="noopener">Ver pedidos (tabla pedidos_web)</a><a href="https://supabase.com/dashboard/project/mokxbixbqivcpuduhrxo/storage/buckets/pedidos-fotos" target="_blank" rel="noopener">Ver fotos de pedidos</a><small>Acceso privado mediante tu cuenta de Supabase. Buscá la foto con el código del pedido.</small></div>
+<div class="pl10-pedido-admin"><strong>Pedidos anteriores guardados en Supabase:</strong> <a href="https://supabase.com/dashboard/project/mokxbixbqivcpuduhrxo/editor" target="_blank" rel="noopener">Ver pedidos (tabla pedidos_web)</a><a href="https://supabase.com/dashboard/project/mokxbixbqivcpuduhrxo/storage/buckets/pedidos-fotos" target="_blank" rel="noopener">Ver fotos de pedidos</a><small>Acceso privado mediante tu cuenta de Supabase. Buscá la foto con el código del pedido.</small></div>
 <form class="admin-form" id="uploadForm">
 <input id="catalogName" placeholder="Nombre del catálogo" required=""/>
 <select id="catalogCategory" required=""></select>
