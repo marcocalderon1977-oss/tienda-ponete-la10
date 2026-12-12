@@ -545,7 +545,7 @@ body:has(#adminPanel.show) #adminOpen.admin-open,body:has(#loginOverlay.show) #a
 <label class="pl10-pedido-wide"><span>Dirección *</span><textarea name="localidad" maxlength="180" minlength="2" required autocomplete="street-address" placeholder="Escribí tu dirección de entrega"></textarea></label>
 <label class="pl10-pedido-wide"><span>Detalles adicionales (opcional)</span><textarea name="detalles" maxlength="600" placeholder="Color, temporada u otros detalles."></textarea></label>
 </div>
-<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Al presionar Enviar pedido, se abrirá directamente el chat de nuestra tienda con los datos escritos y se preparará una ficha descargable con la foto del artículo. Adjuntá la ficha en el chat y presioná Enviar.</p>
+<p class="pl10-wa-help">Enviá tu pedido al WhatsApp <strong>6391-2715</strong>. Al presionar Enviar pedido, se abrirá el chat de nuestra tienda en WhatsApp con los datos escritos y se preparará una ficha descargable con la foto del artículo. Si no se abre, usá el enlace a nuestro chat que aparecerá debajo. Adjuntá la ficha en el chat y presioná Enviar.</p>
 <button type="submit" class="pl10-pedido-btn" id="pl10-pedido-send">ENVIAR PEDIDO POR WHATSAPP</button>
 <p id="pl10-pedido-status" role="status" aria-live="polite"></p>
 <a id="pl10-pedido-descarga" download="pedido-ponete-la-10.jpg" style="display:none;color:#107b38;text-decoration:underline;margin-top:12px;font-weight:700">Descargar ficha con foto</a>
@@ -588,7 +588,15 @@ function direct(p,card){
  }else{
   status.textContent='Se abre el chat de Ponete la 10. Adjuntá manualmente la foto de referencia y presioná Enviar.';
  }
- try{window.open(url,'_blank','noopener,noreferrer');}catch(err){}
+ const mobile=/Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const query='phone='+number+'&text='+encodeURIComponent(p.msg);
+ if(mobile){
+  // Launch the installed WhatsApp app with the store's phone number, not a contact picker.
+  try{window.location.href='whatsapp://send?'+query;}catch(err){window.location.href=url;}
+ }else{
+  // Open the conversation directly in WhatsApp Web (requires an active WhatsApp session).
+  try{window.open('https://web.whatsapp.com/send?'+query,'_blank','noopener,noreferrer');}catch(err){window.location.href=url;}
+ }
 }
 function fichaPedido(p){
  if(!preview.complete||!preview.naturalWidth)throw new Error('Esperá a que termine de cargar la foto.');
